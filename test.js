@@ -132,6 +132,21 @@ tess('stubs', function(it) {
     assert.strictEqual(obj.method(), overriddenUniqueVal)
   })
 
+  it('preserves falsy stub results with and without callthrough', function() {
+    var values = [false, 0, '', null]
+    values.forEach(function(value) {
+      var obj = { method: function() { return 'original' } }
+      var override = function() { return value }
+
+      stubs(obj, 'method', { callthrough: true, calls: 1 }, override)
+      assert.strictEqual(obj.method(), value)
+      assert.strictEqual(obj.method(), 'original')
+
+      stubs(obj, 'method', override)
+      assert.strictEqual(obj.method(), value)
+    })
+  })
+
   it('stops calling stub after n calls', function() {
     var timesToCall = 5
     var timesCalled = 0

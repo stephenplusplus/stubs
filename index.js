@@ -25,7 +25,9 @@ module.exports = function stubs(obj, method, cfg, stub) {
     if (cfg.callthrough)
       returnVal = cached.apply(obj, args)
 
-    returnVal = stub.apply(obj, args) || returnVal
+    var stubVal = stub.apply(obj, args)
+    if (stubVal !== undefined)
+      returnVal = stubVal
 
     if (!norevert && --cfg.calls === 0)
       obj[method] = cached
